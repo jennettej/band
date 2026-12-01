@@ -1,40 +1,40 @@
-from utilities.check_seat_pricing import check_seat_pricing
+from data.seat_repo import SeatRepository
+from models.venue import Venue
 
+class Sales:
+    """Calculates sales metrics and processes refunds via a SeatRepository."""
 
-def get_total_seats_sold():
-    """returns the total number of seats sold."""
+    def __init__(
+        self,
+        repository: SeatRepository,
+        total_seats: int = Venue.TOTAL_SEATS,
+    ) -> None:
+        """Initializes the sales tracker with injected storage and capacity."""
+        self.repository = repository
+        self.total_seats = total_seats
 
-    #reads all booked seats from the file
-    with open("data/booked_seats.txt", "r") as file:
-        seats = file.readlines()
+    def get_total_seats_sold(self) -> int:
+        """Returns the total number of sold seats."""
+        return len(self.repository.load_booked_seats())
 
-    #each line represents one booked seat
-    return len(seats)
+    def get_fill_percentage(self) -> float:
+        """Returns venue occupancy as a percentage rounded to two decimals."""
+        if self.total_seats <= 0:
+            return 0.0
+        return round((self.get_total_seats_sold() / self.total_seats) * 100, 2)
 
+    def get_total_revenue(self) -> float:
+        """Returns total revenue across all sold seats."""
+        return sum(self.repository.load_booked_seats().values())
 
-def get_fill_percentage():
-    """calculates the percentage of seats that have been sold."""
+    def refund_all(self) -> tuple[int, float]:
+        """Refunds all sold seats and clears storage.
 
-    total_seats = 240
-    seats_sold = get_total_seats_sold()
-
-    #divides seats sold by total seats to gets the percentage then rounds it to 2 decimal places
-    return round((seats_sold / total_seats) * 100, 2)
-
-
-def get_total_revenue():
-    """calculates the total revenue from all booked seats."""
-
-    total = 0
-
-    #goes through each booked seat and adds its price to the total
-    with open("data/booked_seats.txt", "r") as file:
-        for seat in file:
-            seat = seat.strip().upper()
-
-            #only calculates the price if the seat is not empty
-            if seat:
-                row = seat[0]
-                total += check_seat_pricing(row)
-
-    return total
+        Returns:
+            A tuple of (seats_refunded, total_amount_refunded).
+        """
+        booked = self.repository.load_booked_seats()
+        count = len(booked)
+        revenue = sum(booked.values())
+        self.repository.clear_booked_seats()
+        return count, revenue

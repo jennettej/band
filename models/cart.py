@@ -1,47 +1,60 @@
+from models.venue import Venue
+
 class Cart:
-    """Represents a shopping cart for seat selection."""
-    def __init__(self):
-        self.items = []
-        self.total_price = 0.0
+    """Manages selected seats and calculates cart totals without I/O."""
 
-    def cart_items(self) -> list:
-        """Returns a list of items in the cart."""
-        return self.items
-    
-    def add_item(self, item: str, price: float) -> None:
-        """Adds seat to cart.items"""
-        #First check if the seat is already in the cart 
-        if item in self.items:
-            print(f"Seat {item} is already in the cart.")
-            return
-        
-        self.items.append(item)
-        self.total_price += price
+    def __init__(self) -> None:
+        """Initializes an empty shopping cart."""
+        self._items: dict[str, float] = {}
 
-    def remove_item(self, item: str, price: float) -> None:
-        """Removes seat from cart.items"""
-        if item in self.items:
-            self.items.remove(item)
+    @property
+    def items(self) -> dict[str, float]:
+        """Returns a copy of seats and prices currently in the cart."""
+        return dict(self._items)
 
+    @property
+    def total_price(self) -> float:
+        """Returns the sum of all seat prices in the cart."""
+        return sum(self._items.values())
 
-        #Check if the seat is already booked
-        with open("data/booked_seats.txt", "r") as file:
-            booked_seats = [line.strip().upper() for line in file]
-        if item.upper() in booked_seats:
-            print(f"Seat {item} is already booked.")
-            self.items.remove(item)
-            self.total_price -= price
+    def in_cart(self, seat: str) -> bool:
+        """Returns True if the seat is currently in the cart."""
+        return Venue.normalize_seat(seat) in self._items
 
-    def clear_cart(self) -> None:
-        """Clears all items from the cart."""
-        self.items = []
+    def add_item(self, seat: str, price: float) -> None:
+        """Adds a seat and its price to the cart.
 
-    def checkout(self) -> None:
-        """Write to data/booked_seats.txt and call the clear_cart if write was successful"""
-        try:
-            with open("data/booked_seats.txt", "a") as file:
-                for item in self.items:
-                    file.write(f"{item.upper()}\n")
-            self.clear_cart()
-        except Exception as e:
-            print(f"Error during checkout: {e}")
+        Raises:
+            ValueError: If the seat is already in the cart.
+        """
+        seat = Venue.normalize_seat(seat)
+        if seat in self._items:
+            raise ValueError(f"Seat {seat} is already in the cart.")
+        self._items[seat] = price
+
+    def remove_item(self, seat: str) -> float:
+        """Removes a seat from the cart and returns its price.
+
+        Raises:
+            KeyError: If the seat is not in the cart.
+        """
+        seat = Venue.normalize_seat(seat)
+        if seat not in self._items:
+            raise KeyError(f"Seat {seat} is not in the cart.")
+        return self._items.pop(seat)
+
+    def clear(self) -> None:
+        """Removes all items from the cart."""
+        self._items.clear()
+
+    def checkout(self) -> dict[str, float]:
+        """Returns all items for purchase and clears the cart.
+
+        Raises:
+            ValueError: If the cart is empty.
+        """
+        if not self._items:
+            raise ValueError("Cannot checkout an empty cart.")
+        purchased = dict(self._items)
+        self.clear()
+        return purchased
