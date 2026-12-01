@@ -1,4 +1,4 @@
-from typing import Collection
+from collections.abc import Collection
 from models.venue import Venue
 
 
@@ -11,14 +11,14 @@ def print_seating_chart(
     for row in Venue.ROWS:
         for col in range(Venue.COLS):
             if col in Venue.AISLE_COLS:
-                print(" | ", end="  ")
+                print(" | ", end=" ")
 
             seat = f"{row}{col}"
             if seat in unavailable_seats:
-                print("\033[33m XX \033[0m", end="  ")
+                print("\033[33mXXX\033[0m", end=" ")
             elif seat in selected_seats:
-                print("\033[32m OO \033[0m", end="  ")
+                print("\033[32mOOO\033[0m", end=" ")
             else:
-                print(f"[{seat:<3}]", end="  ")
+                print(f"{seat:<3}", end=" ")
         print()
     print()
