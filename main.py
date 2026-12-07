@@ -5,7 +5,7 @@ from data.seat_repo import SeatRepository
 from utilities.cart_ui import print_cart_summary, print_checkout_summary
 from utilities.manager_ui import run_manager_view
 from utilities.seating_ui import print_seating_chart
-
+from getpass import getpass
 
 def main() -> None:
     """Runs the main ticketing interaction loop."""
@@ -14,11 +14,17 @@ def main() -> None:
     sales = Sales(repository, Venue.TOTAL_SEATS)
 
     booked_seats = repository.load_booked_seats()
+    error_message = None  # Initialize error message variable
     print_seating_chart(booked_seats, cart.items)
-
+    
     while True:
         if cart.items:
             print_cart_summary(cart.items, cart.total_price)
+
+        #Error message variable to display errors in the loop
+        if error_message:
+            print(f"{error_message}")
+            error_message = None
 
         action = input(
             "Enter 'add', 'remove', 'clear', 'checkout', 'manager', or 'quit': "
@@ -34,9 +40,9 @@ def main() -> None:
 
                 cart.add_item(seat, price)
                 print(f"Seat {seat} added (${price:.2f}). Running total: ${cart.total_price:.2f}")
-            except ValueError as err:
-                print(f"Error: {err}")
 
+            except ValueError as err:
+                error_message = f"Invalid seat entered: {seat}"
             print_seating_chart(booked_seats, cart.items)
 
         elif action == "remove":
@@ -45,13 +51,13 @@ def main() -> None:
                 cart.remove_item(seat)
                 print(f"Removed seat {seat}.")
             except KeyError as err:
-                print(f"Error: {err}")
+                error_message = f"Seat {seat} is not in the cart."
 
             print_seating_chart(booked_seats, cart.items)
 
         elif action == "clear":
             cart.clear()
-            print("All selected seats have been cleared.")
+            error_message = "All selected seats have been cleared." #technically not an error, but using the same variable for consistency
             print_seating_chart(booked_seats, cart.items)
 
         elif action == "checkout":
@@ -61,7 +67,7 @@ def main() -> None:
                 booked_seats = repository.load_booked_seats()
                 print_checkout_summary(purchased)
             except ValueError as err:
-                print(f"Error: {err}")
+                error_message = "There was an error during checkout. Please try again."
 
             print_seating_chart(booked_seats, cart.items)
 
