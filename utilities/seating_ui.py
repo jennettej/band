@@ -14,7 +14,6 @@ def print_seating_chart(
     print("L"+101*"_"+"⅃")
     print()
     print()
-    print("STAGE".center(103, "="), "\n\n\n")
     for row in Venue.ROWS:
         for col in range(1, Venue.COLS + 1):
             if col in Venue.AISLE_COLS:
