@@ -7,6 +7,12 @@ def print_seating_chart(
     selected_seats: Collection[str],
 ) -> None:
     """Prints the seating chart with color-coded booked and selected seats."""
+    stage="STAGE"
+    blank = ""
+    print(f"|{blank:^101}|")
+    print(f"|{stage:^101}|")
+    print("L"+101*"_"+"⅃")
+    print()
     print()
     for row in Venue.ROWS:
         for col in range(1, Venue.COLS + 1):
