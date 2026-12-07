@@ -23,7 +23,7 @@ def main() -> None:
 
         #Error message variable to display errors in the loop
         if error_message:
-            print(f"Error: {error_message}")
+            print(f"{error_message}")
             error_message = None
 
         action = input(
