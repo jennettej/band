@@ -3,9 +3,16 @@ class Venue:
 
     ROWS: str = "ABCDEFGHIJ"
     COLS: int = 24
-    AISLE_COLS: tuple[int, ...] = (8, 16)
+    AISLE_COLS: tuple[int, ...] = (8, 16)  # Aisle divider is drawn before these columns
+    # Seats on either side of each aisle divider (e.g., 7 and 8, 15 and 16)
+    AISLE_SEAT_COLS: frozenset[int] = frozenset(
+        col for divider in AISLE_COLS for col in (divider - 1, divider)
+    )
     TOTAL_SEATS: int = len(ROWS) * COLS
     BASE_PRICE: float = 8.0
+    FRONT_ROW_PREMIUM: float = 1.0
+    BACK_ROW_DISCOUNT: float = 1.0
+    AISLE_PREMIUM: float = 1.0
 
     @classmethod
     def normalize_seat(cls, seat: str) -> str:
@@ -25,6 +32,11 @@ class Venue:
     def get_seat_price(cls, seat: str, base: float = BASE_PRICE) -> float:
         """Returns the price for a valid seat identifier.
 
+        Pricing rules:
+            - Front row (A): base + FRONT_ROW_PREMIUM
+            - Back row (J): base - BACK_ROW_DISCOUNT
+            - Aisle seats (next to an aisle divider): + AISLE_PREMIUM
+
         Args:
             seat: Seat label (e.g., "A0").
             base: Base ticket price.
@@ -36,9 +48,12 @@ class Venue:
         if not cls.is_valid_seat(seat):
             raise ValueError(f"Invalid seat '{seat}'. Rows must be A-J and columns 0-23.")
 
-        row = seat[0]
-        if row == "A":
-            return base + 1.0
-        if row == "J":
-            return base - 1.0
-        return base
+        row, col = seat[0], int(seat[1:])
+        price = base
+        if row == cls.ROWS[0]:
+            price += cls.FRONT_ROW_PREMIUM
+        elif row == cls.ROWS[-1]:
+            price -= cls.BACK_ROW_DISCOUNT
+        if col in cls.AISLE_SEAT_COLS:
+            price += cls.AISLE_PREMIUM
+        return price
