@@ -1,14 +1,17 @@
 from models.sales import Sales
+from getpass import getpass
 
 MANAGER_PASSWORD: str = "password123"
 
 def authenticate_manager() -> bool:
-    """Prompts for the manager password and returns True if valid."""
-    entered = input("Enter manager password: ").strip()
-    if entered == MANAGER_PASSWORD:
-        return True
-    print("Access denied: incorrect password.")
-    return False
+    while True:
+        """Prompts for the manager password and returns True if valid."""
+        entered = getpass("Enter manager password: ").strip()
+        if entered == MANAGER_PASSWORD:
+            return True
+        retry = input("Access denied: incorrect password. Press enter to try again. Type 'exit' to return: ").strip().lower()
+        if retry == "exit":
+            return False
 
 
 def run_manager_view(sales: Sales) -> None:
