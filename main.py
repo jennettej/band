@@ -31,7 +31,7 @@ def main() -> None:
         ).strip().lower()
 
         if action == "add":
-            seat = Venue.normalize_seat(input("Enter seat to add (e.g., A0): "))
+            seat = Venue.normalize_seat(input("Enter seat to add (e.g., A1): "))
             try:
                 price = Venue.get_seat_price(seat)
                 if repository.is_seat_sold(seat):
