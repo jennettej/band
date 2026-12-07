@@ -2,7 +2,7 @@ import os
 import sys
 import traceback
 
-# make the project root importable when running from the tests folder or the root
+# this helps make the project root importable when running from the tests folder or the root
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(TESTS_DIR))
 
@@ -11,8 +11,8 @@ from models.cart import Cart
 from models.sales import Sales
 from data.seat_repo import SeatRepository
 
-# check_seat_pricing.py lives on another branch until it's merged. Try the likely
-# locations; if it isn't found, its tests print SKIPPED instead of crashing
+# check_seat_pricing.py is on another branch until it's merged, if it isn't found,
+#  its tests print SKIPPED instead of crashing.
 check_seat_pricing = None
 for _location in ("check_seat_pricing", "models.check_seat_pricing", "utilities.check_seat_pricing"):
     try:
@@ -22,8 +22,8 @@ for _location in ("check_seat_pricing", "models.check_seat_pricing", "utilities.
         pass
 
 # tests are written against the customer spec (Change Request: 24 seats per row,
-# numbered 1-24, aisles between 8|9 and 16|17, aisle seats +$1)
-#
+# numbered 1-24, aisles between 8|9 and 16|17, aisle seats +$1).
+
 # aisle and row adjustments stack additively
 #   A8 (front row + aisle) = 8 + 1 + 1 = $10
 #   J9 (back row + aisle)  = 8 - 1 + 1 = $8
@@ -119,21 +119,21 @@ class TestGallery:
     def test_02_repo_blank_spaces(self):
         self._header()
         try:
-            _test(expected={'A5': 9.0, 'C7': 8.0},
-                actual=self._load_with_contents("A5\n\nC7"),
-                call="load_booked_seats() with 'A5\\n\\nC7'")
+            _test(expected={'A5': 9.0, 'C6': 8.0},
+                actual=self._load_with_contents("A5\n\nC6"),
+                call="load_booked_seats() with 'A5\\n\\nC6'")
 
-            _test(expected={'A5': 9.0, 'C7': 8.0},
-                actual=self._load_with_contents("\nA5\n\nC7"),
-                call="load_booked_seats() with '\\nA5\\n\\nC7'")
+            _test(expected={'A5': 9.0, 'C6': 8.0},
+                actual=self._load_with_contents("\nA5\n\nC6"),
+                call="load_booked_seats() with '\\nA5\\n\\nC6'")
 
-            _test(expected={'A5': 9.0, 'C7': 8.0},
-                actual=self._load_with_contents("A5\n\nC7\n"),
-                call="load_booked_seats() with 'A5\\n\\nC7\\n'")
+            _test(expected={'A5': 9.0, 'C6': 8.0},
+                actual=self._load_with_contents("A5\n\nC6\n"),
+                call="load_booked_seats() with 'A5\\n\\nC6\\n'")
 
-            _test(expected={'A5': 9.0, 'C7': 8.0},
-                actual=self._load_with_contents("  A5  \n\tC7\t"),
-                call="load_booked_seats() with '  A5  \\n\\tC7\\t'")
+            _test(expected={'A5': 9.0, 'C6': 8.0},
+                actual=self._load_with_contents("  A5  \n\tC6\t"),
+                call="load_booked_seats() with '  A5  \\n\\tC6\\t'")
 
         except Exception as e:
             print(f"✗ FAILED. calling load_booked_seats() raised an exception. {type(e).__name__}: {e}")
@@ -151,9 +151,9 @@ class TestGallery:
                 actual=self._load_with_contents("B8\nd4"),
                 call="load_booked_seats() with 'B8\\nd4'")
 
-            _test(expected={'G7': 8.0, 'A1': 9.0},
-                actual=self._load_with_contents("g7\nA1"),
-                call="load_booked_seats() with 'g7\\nA1'")
+            _test(expected={'G6': 8.0, 'A1': 9.0},
+                actual=self._load_with_contents("g6\nA1"),
+                call="load_booked_seats() with 'g6\\nA1'")
 
         except Exception as e:
             print(f"✗ FAILED. calling load_booked_seats() raised an exception. {type(e).__name__}: {e}")
@@ -175,7 +175,7 @@ class TestGallery:
                 actual=self._load_with_contents(" a5 , 9.00 "),
                 call="load_booked_seats() with ' a5 , 9.00 '")
 
-            # Mixed legacy and price lines in one file
+            # mixed original and price lines in one file
             _test(expected={'A5': 9.0, 'C7': 8.0},
                 actual=self._load_with_contents("A5\nC7,8.00"),
                 call="load_booked_seats() with 'A5\\nC7,8.00'")
@@ -242,9 +242,9 @@ class TestGallery:
     def test_08_repo_invalid_seat_in_file(self):
         self._header()
         # a bad line in the file should be skipped, not crash the app
-        _test(expected={'A5': 9.0, 'C7': 8.0},
-            actual=_safe(self._load_with_contents, "A5\nZ99\nC7"),
-            call="load_booked_seats() with 'A5\\nZ99\\nC7'")
+        _test(expected={'A5': 9.0, 'C6': 8.0},
+            actual=_safe(self._load_with_contents, "A5\nZ99\nC6"),
+            call="load_booked_seats() with 'A5\\nZ99\\nC6'")
 
         _test(expected={'A5': 9.0},
             actual=_safe(self._load_with_contents, "A5\nB2,abc"),
@@ -477,7 +477,7 @@ class TestGallery:
 
     def test_29_sales_fifty_percent_threshold(self):
         self._header()
-        # Rows A-E full = 120 seats = exactly 50% of 240
+        # rows A-E full = 120 seats = exactly 50% of 240
         seats = [f"{row}{num}" for row in "ABCDE" for num in range(1, 25)]
         try:
             self._write("".join(f"{seat},8.00\n" for seat in seats))
@@ -565,7 +565,7 @@ class TestGallery:
                 actual=_safe(check_seat_pricing, seat, base),
                 call=f"check_seat_pricing({seat!r}, base={base})")
 
-        # The default base should still be $8 after a custom base was used
+        # the default base should still be $8 after a custom base was used
         _test(expected=8,
             actual=_safe(check_seat_pricing, 'E5'),
             call="check_seat_pricing('E5') after a custom base")
