@@ -9,7 +9,7 @@ def print_seating_chart(
     """Prints the seating chart with color-coded booked and selected seats."""
     print()
     for row in Venue.ROWS:
-        for col in range(Venue.COLS):
+        for col in range(1, Venue.COLS + 1):
             if col in Venue.AISLE_COLS:
                 print(" | ", end=" ")
 
